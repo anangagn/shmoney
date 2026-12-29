@@ -11,9 +11,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="SHMONEY">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=3.0">
 </head>
-<body>
+<body data-app-version="3.0">
     <header><h1>SHMONEY</h1></header>
     <div id="storage-warning" class="notice" role="alert" hidden></div>
     <main>
@@ -27,6 +27,8 @@
             <section class="budget">
                 <p>Today's Remaining</p>
                 <h2 id="daily-remaining">Rp0</h2>
+                <p id="daily-cash-note" class="subtle" hidden></p>
+                <p id="partial-budget-note" class="subtle" hidden></p>
                 <div class="card-meta"><p>Daily Allowance</p><strong id="daily-allowance">Rp0</strong></div>
                 <div class="card-meta"><p>Main Pocket Spent Today</p><strong id="spent-today" class="expense">Rp0</strong></div>
                 <div class="card-meta"><p>Total Budget Left</p><strong id="remaining-budget">Rp0</strong></div>
@@ -34,15 +36,16 @@
             </section>
             <section class="budget pocket-summary" id="category-remaining-card" hidden>
                 <h3>Category Remaining</h3>
+                <p class="subtle">Category caps share the available budget; they are not extra funds.</p>
                 <div id="category-remaining-list" class="category-remaining-grid"></div>
             </section>
-            <section class="budget pocket-summary">
-                <h3>Budget Pockets</h3>
+            <details class="budget pocket-summary" id="pocket-summary">
+                <summary>Budget Pockets</summary>
                 <div class="card-meta"><p>Main Pocket</p><strong id="pocket-main-left">Rp0</strong></div>
                 <div class="card-meta"><p>Debit</p><strong id="pocket-debit-left">Rp0</strong></div>
                 <div class="card-meta"><p>Subscription</p><strong id="pocket-subscription-left">Rp0</strong></div>
                 <div class="card-meta"><p>BCA Reserve</p><strong id="pocket-reserve-left">Rp0</strong></div>
-            </section>
+            </details>
         </div>
         <div id="accounts" class="page" hidden>
             <h2>Accounts</h2>
@@ -57,19 +60,28 @@
                 </select>
                 <label for="account-balance">Balance</label>
                 <input type="text" inputmode="numeric" id="account-balance" placeholder="Rp0">
+                <div id="balance-reason-group" hidden><label for="balance-reason">Reason for balance adjustment</label><input type="text" id="balance-reason" maxlength="120" placeholder="e.g. Balance reconciliation"></div>
                 <button id="add-account" class="primary">Add Account</button>
                 <button id="cancel-edit" class="secondary" hidden>Cancel Edit</button>
             </details>
         </div>
         <div id="transactions" class="page" hidden>
-            <h2>Add Transaction</h2>
+            <h2 id="transaction-title">Add Transaction</h2>
             <section class="budget-settings">
                 <label for="transaction-date">Date</label><input type="date" id="transaction-date">
                 <label for="transaction-type">Transaction Type</label>
-                <select id="transaction-type"><option value="expense">Expense</option><option value="income">Income</option><option value="transfer">Transfer</option></select>
+                <select id="transaction-type"><option value="expense">Expense</option><option value="income">Income</option><option value="transfer">Transfer</option><option value="refund">Refund / Reimbursement</option></select>
                 <label for="transaction-account">Account</label><select id="transaction-account"></select>
                 <div id="transfer-destination" hidden>
                     <label for="destination-account">Destination Account</label><select id="destination-account"></select>
+                    <label for="transfer-fee">Transfer Fee (optional)</label><input type="text" inputmode="numeric" id="transfer-fee" placeholder="Rp0">
+                </div>
+                <div id="refund-group" hidden>
+                    <label for="refund-original">Original expense</label><select id="refund-original"></select>
+                    <p id="refund-info" class="subtle"></p>
+                </div>
+                <div id="transaction-context-group">
+                    <label for="transaction-context">Use</label><select id="transaction-context"><option value="personal">Personal</option><option value="business">Business / Panera</option></select>
                 </div>
                 <div id="transaction-pocket-group">
                     <label for="transaction-pocket">Budget Pocket</label>
@@ -83,7 +95,10 @@
                 </div>
                 <label for="transaction-amount">Amount</label><input type="text" inputmode="numeric" id="transaction-amount" placeholder="Rp0">
                 <label for="transaction-note">Note</label><input type="text" id="transaction-note" maxlength="200" placeholder="Contoh: Makan siang">
+                <label class="check-row"><input id="record-only" type="checkbox"><span>Already included in the current balance <small>Record history only (for transfers, both accounts).</small></span></label>
+                <p id="transaction-warning" class="subtle" hidden></p>
                 <button id="save-transaction" class="primary">Save Transaction</button>
+                <button id="cancel-transaction-edit" class="secondary" hidden>Cancel Edit</button>
             </section>
         </div>
         <div id="reports" class="page" hidden>
@@ -93,18 +108,24 @@
                 <label for="report-month">Select Month</label><input type="month" id="report-month">
                 <div class="report-stats">
                     <div><p>Recorded Income</p><h2 id="report-income" class="income">Rp0</h2></div>
-                    <div><p>Recorded Expenses</p><h2 id="report-expenses" class="expense">Rp0</h2></div>
+                    <div><p>Recorded Expenses (gross)</p><h2 id="report-expenses" class="expense">Rp0</h2></div>
+                    <div id="report-refunds-section" hidden><p>Refunds received</p><h2 id="report-refunds" class="income">Rp0</h2></div>
                     <div><p>Net Cash Flow</p><h2 id="report-net">Rp0</h2></div>
                 </div>
+                <div id="report-personal-section" class="card-meta"><p>Personal Budget Used (net)</p><strong id="report-personal-expenses">Rp0</strong></div>
+                <div id="report-business-section" class="card-meta" hidden><p>Business Expenses (net)</p><strong id="report-business-expenses">Rp0</strong></div>
                 <p id="report-opening-note" class="subtle" hidden></p>
             </section>
-            <section class="budget-settings"><h3>Expense Breakdown</h3><div id="category-chart"></div></section>
+            <section class="budget-settings"><h3>Personal Expense Breakdown</h3><div id="category-chart"></div></section>
             <section class="budget-settings" id="category-limit-report" hidden><h3>Category Budget</h3><div id="category-limit-progress"></div></section>
             <h3>Transaction History</h3><div id="transaction-list"></div>
         </div>
         <div id="settings" class="page" hidden>
             <section class="budget-settings">
                 <h3>Budget Settings</h3>
+                <label for="budget-month">Budget Month</label><input type="month" id="budget-month">
+                <label for="budget-scope">Apply changes to</label><select id="budget-scope"><option value="future">This &amp; future months</option><option value="once">This month only</option></select>
+                <div id="budget-start-group"><label for="budget-mode">First-month budget</label><select id="budget-mode"><option value="prorated">Prorate flexible budget from start date</option><option value="full">Full monthly budget</option></select><label for="budget-start">Tracking start</label><input type="date" id="budget-start"></div>
                 <label for="monthly-budget">Total Monthly Budget</label><input type="text" id="monthly-budget" readonly>
                 <label for="main-pocket">Main Pocket</label><input type="text" inputmode="numeric" id="main-pocket">
                 <label for="debit-pocket">Debit</label><input type="text" inputmode="numeric" id="debit-pocket">
@@ -112,6 +133,8 @@
                 <label for="reserve-pocket">BCA Reserve</label><input type="text" inputmode="numeric" id="reserve-pocket">
                 <label for="total-expenses">Total Expenses (Automatic)</label><input type="text" id="total-expenses" readonly>
                 <p id="opening-note" class="subtle" hidden></p>
+                <p id="budget-effective-note" class="subtle" hidden></p>
+                <p id="budget-limit-warning" class="subtle" hidden></p>
                 <button id="save-budget" class="primary">Save Budget</button>
             </section>
             <details class="budget-settings" id="category-limit-form">
@@ -119,15 +142,18 @@
                 <label for="limit-category">Category</label><select id="limit-category"></select>
                 <label for="category-limit-amount">Monthly Limit</label><input type="text" inputmode="numeric" id="category-limit-amount" placeholder="Rp0">
                 <button id="save-category-limit" class="primary">Save Limit</button>
-                <p class="subtle">Set a limit to 0 to remove it.</p>
+                <p class="subtle">Enter 0 to remove this limit. Uses the selected budget month and scope above.</p>
                 <div id="category-limit-list"></div>
             </details>
             <section class="budget-settings">
                 <h3>Data &amp; Backup</h3>
                 <div class="backup-actions"><button id="export-data" class="secondary">Export Backup</button><button id="import-data" class="secondary">Restore Backup</button></div>
+                <button id="export-locked" class="secondary backup-extra">Export Password-Protected Backup</button>
+                <button id="restore-recovery" class="secondary backup-extra" hidden>Recover Before Last Restore</button>
+                <p id="backup-status" class="subtle"></p>
                 <input type="file" id="backup-file" accept=".json,application/json" hidden>
-                <p class="subtle">Stored on this device. Back up regularly.</p>
-                <p class="subtle">SHMONEY v2.4</p>
+                <p class="subtle">Stored on this device; no bank sync. Keep backups private. Never upload them to GitHub.</p>
+                <p class="subtle">SHMONEY v3.0</p>
             </section>
         </div>
     </main>
@@ -149,6 +175,6 @@
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 2-.6 2.5-1.9.8-2.2-1.3L3 6.3l1.3 2.2-.8 1.9L1 11v2l2.5.6.8 1.9L3 17.7 5.3 20l2.2-1.3 1.9.8L10 22h4l.6-2.5 1.9-.8 2.2 1.3 2.3-2.3-1.3-2.2.8-1.9L23 13v-2l-2.5-.6-.8-1.9L21 6.3 18.7 4l-2.2 1.3-1.9-.8L14 2z"/><circle cx="12" cy="12" r="3.3"/></svg>
         </button>
     </nav>
-    <script src="script.js" defer></script>
+    <script src="script.js?v=3.0" defer></script>
 </body>
 </html>

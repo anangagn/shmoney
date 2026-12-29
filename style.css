@@ -38,6 +38,25 @@ nav button[data-page=transactions][aria-current=page]{background:#28684f}
 .category-remaining-cell{display:grid;gap:6px;min-width:0}
 .remaining-track{height:5px;border-radius:99px;background:#e8ece9;overflow:hidden}
 .remaining-fill{height:100%;background:var(--green);border-radius:99px;transition:width .2s ease}
-.remaining-fill.low{background:#d97706}
+.remaining-fill.low{background:var(--red)}
 .remaining-track.depleted{background:#f8d7d5}
 @media(prefers-reduced-motion:reduce){.remaining-fill{transition:none}}
+
+/* v3: keep the main screens compact. */
+#pocket-summary summary{list-style:none;display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:650;color:var(--green);cursor:pointer}
+#pocket-summary summary::-webkit-details-marker{display:none}
+#pocket-summary summary::after{content:"+";font-size:20px}
+#pocket-summary[open] summary::after{content:"−"}
+.budget-settings input[type=date],.budget-settings input[type=month]{max-width:100%;width:100%;-webkit-appearance:none;appearance:none;text-align:left}
+.budget-settings input[type=date]::-webkit-date-and-time-value,.budget-settings input[type=month]::-webkit-date-and-time-value{text-align:left;min-width:0;min-height:20px}
+.budget-settings .check-row{display:flex;gap:10px;align-items:flex-start;line-height:1.35;margin:2px 0 15px}
+.budget-settings .check-row input{width:18px;height:18px;min-height:0;margin:0;flex:0 0 auto;accent-color:var(--green)}
+.check-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+#transaction-warning{margin:0 0 12px;color:#9a5b13}
+#refund-info{margin:-8px 0 14px}
+.backup-extra{margin-top:8px}
+.transaction-card .transaction-actions{display:flex;grid-column:2;justify-content:flex-end;flex-wrap:wrap;gap:4px;align-items:center}
+.transaction-card .transaction-actions button{min-height:32px;padding:4px 6px}
+.transaction-card .details{min-width:0}
+.negative-note{color:var(--red)}
+.category-remaining-cell .no-daily{font-size:13px;color:var(--muted)}

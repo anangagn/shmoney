@@ -1,33 +1,32 @@
-const CACHE_NAME = 'shmoney-v7';
-const FILES = ['./', './index.html', './style.css', './script.js', './manifest.json', './icon-192.png', './icon-512.png'];
-const urls = new Set(FILES.map(path => new URL(path, self.location.href).href));
-self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(FILES.map(path => new Request(path, {cache:'reload'})));
-    await self.skipWaiting();
-  })());
+// Versioned cache keeps each installed app shell together, including while offline.
+const CACHE_NAME='shmoney-v9-v3.0';
+const FILES=['./index.html','./style.css?v=3.0','./script.js?v=3.0','./manifest.json','./icon-192.png','./icon-512.png'];
+const URLS=new Set(FILES.map(path=>new URL(path,self.location.href).href));
+const INDEX=new URL('./index.html',self.location.href).href;
+const SCOPE=new URL('./',self.location.href);
+self.addEventListener('install',event=>{
+    event.waitUntil((async()=>{
+        const cache=await caches.open(CACHE_NAME);
+        await cache.addAll(FILES.map(path=>new Request(path,{cache:'reload'})));
+        await self.skipWaiting();
+    })());
 });
-self.addEventListener('activate', event => {
-  event.waitUntil((async () => {
-    for (const key of await caches.keys()) if (key.startsWith('shmoney-') && key !== CACHE_NAME) await caches.delete(key);
-    await self.clients.claim();
-  })());
+self.addEventListener('activate',event=>{
+    event.waitUntil((async()=>{
+        for(const key of await caches.keys())if(key.startsWith('shmoney-')&&key!==CACHE_NAME)await caches.delete(key);
+        await self.clients.claim();
+    })());
 });
-self.addEventListener('fetch', event => {
-  const request = event.request;
-  const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith(new URL('./', self.location.href).pathname)) return;
-  const isNavigation = request.mode === 'navigate';
-  if (!isNavigation && !urls.has(url.href)) return;
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    try {
-      const response = await fetch(request, {cache:'no-cache'});
-      if (response.ok) { try { await cache.put(request, response.clone()); } catch (_) {} }
-      return response;
-    } catch (_) {
-      return await cache.match(request) || (isNavigation && await cache.match('./index.html')) || new Response('Offline', {status:503});
-    }
-  })());
+self.addEventListener('fetch',event=>{
+    const req=event.request,url=new URL(req.url);
+    if(req.method!=='GET'||url.origin!==SCOPE.origin||!url.pathname.startsWith(SCOPE.pathname))return;
+    const nav=req.mode==='navigate'&&(url.pathname===SCOPE.pathname||url.pathname===new URL(INDEX).pathname);
+    if(!nav&&!URLS.has(url.href))return;
+    event.respondWith((async()=>{
+        const cache=await caches.open(CACHE_NAME);
+        const key=nav?INDEX:req;
+        const cached=await cache.match(key);
+        if(cached)return cached;
+        try{const response=await fetch(req,{cache:'no-cache'});if(response.ok){try{await cache.put(key,response.clone());}catch(_){}}return response;}catch(_){return new Response('Offline — reconnect once to install SHMONEY.',{status:503});}
+    })());
 });
