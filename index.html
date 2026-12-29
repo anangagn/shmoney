@@ -1,198 +1,150 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>SHMONEY</title>
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-192.png">
-
-<link rel="icon" type="image/png" href="icon-192.png">
-
-<meta name="theme-color" content="#163d32">
-
-<meta name="apple-mobile-web-app-capable" content="yes">
-
-<meta name="apple-mobile-web-app-title" content="SHMONEY">
-
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <meta name="theme-color" content="#163d32">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="SHMONEY">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-    <header>
-        <h1>SHMONEY</h1>
-    </header>
-
+    <header><h1>SHMONEY</h1></header>
+    <div id="storage-warning" class="notice" role="alert" hidden></div>
     <main>
-
         <div id="home" class="page">
-
-    <section class="balance">
-        <p>Total Assets</p>
-        <h2>Rp0</h2>
-
-        <div class="card-meta">
-            <p>Available Funds</p>
-            <strong id="available-funds">Rp0</strong>
+            <section class="balance">
+                <p>Total Assets</p>
+                <h2 id="total-assets">Rp0</h2>
+                <div class="card-meta"><p>Available Funds</p><strong id="available-funds">Rp0</strong></div>
+                <p id="investment-note" class="investment-note" hidden>Investment values are based on your last update.</p>
+            </section>
+            <section class="budget">
+                <p>Today's Remaining</p>
+                <h2 id="daily-remaining">Rp0</h2>
+                <div class="card-meta"><p>Daily Allowance</p><strong id="daily-allowance">Rp0</strong></div>
+                <div class="card-meta"><p>Main Pocket Spent Today</p><strong id="spent-today" class="expense">Rp0</strong></div>
+                <div class="card-meta"><p>Total Budget Left</p><strong id="remaining-budget">Rp0</strong></div>
+                <div class="card-meta"><p>Days Left</p><strong id="remaining-days">0</strong></div>
+            </section>
+            <section class="budget pocket-summary">
+                <h3>Budget Pockets</h3>
+                <div class="card-meta"><p>Main Pocket</p><strong id="pocket-main-left">Rp0</strong></div>
+                <div class="card-meta"><p>Debit</p><strong id="pocket-debit-left">Rp0</strong></div>
+                <div class="card-meta"><p>Subscription</p><strong id="pocket-subscription-left">Rp0</strong></div>
+                <div class="card-meta"><p>BCA Reserve</p><strong id="pocket-reserve-left">Rp0</strong></div>
+            </section>
         </div>
-    </section>
-
-    <section class="budget">
-        <p>Daily Budget</p>
-        <h2>Rp0</h2>
-
-        <div class="card-meta">
-            <p>Remaining Budget</p>
-            <strong id="remaining-budget">Rp0</strong>
-        </div>
-
-        <div class="card-meta">
-            <p>Days Left</p>
-            <strong id="remaining-days">0</strong>
-        </div>
-    </section>
-
-</div>
-
         <div id="accounts" class="page" hidden>
-
-    <h2>Accounts</h2>
-
-    <div id="account-list"></div>
-
-    <details id="account-form" class="budget-settings">
-
-        <summary>+ Add Account</summary>
-
-        <label for="account-name">Account Name</label>
-        <input type="text" id="account-name"
-               placeholder="Contoh: BCA">
-
-        <label for="account-type">Account Type</label>
-        <select id="account-type">
-            <option value="Bank">Bank</option>
-            <option value="Investment">Investment</option>
-            <option value="Cash">Cash</option>
-            <option value="E-Wallet">E-Wallet</option>
-        </select>
-
-        <label for="account-balance">Balance</label>
-        <input type="text" inputmode="numeric"
-               id="account-balance" placeholder="Rp0">
-
-        <button id="add-account">Add Account</button>
-
-    </details>
-
-</div>
-
+            <h2>Accounts</h2>
+            <div id="account-list"></div>
+            <details id="account-form" class="budget-settings">
+                <summary>+ Add Account</summary>
+                <label for="account-name">Account Name</label>
+                <input type="text" id="account-name" placeholder="Contoh: BCA" maxlength="80">
+                <label for="account-type">Account Type</label>
+                <select id="account-type">
+                    <option value="Bank">Bank</option><option value="Investment">Investment</option><option value="Savings">Savings</option><option value="Cash">Cash</option><option value="E-Wallet">E-Wallet</option>
+                </select>
+                <label for="account-balance">Balance</label>
+                <input type="text" inputmode="numeric" id="account-balance" placeholder="Rp0">
+                <button id="add-account" class="primary">Add Account</button>
+                <button id="cancel-edit" class="secondary" hidden>Cancel Edit</button>
+            </details>
+        </div>
         <div id="transactions" class="page" hidden>
-    <h2>Add Transaction</h2>
-
-    <section class="budget-settings">
-
-        <label for="transaction-type">Transaction Type</label>
-        <select id="transaction-type">
-    <option value="expense">Expense</option>
-    <option value="income">Income</option>
-    <option value="transfer">Transfer</option>
-</select>
-
-        <label for="transaction-account">Account</label>
-        <select id="transaction-account"></select>
-        <div id="transfer-destination" hidden>
-    <label for="destination-account">Destination Account</label>
-    <select id="destination-account"></select>
-</div>
-
-        <label for="transaction-category">Category</label>
-        <select id="transaction-category">
-            <option>Food & Drink</option>
-            <option>Transport</option>
-            <option>Shopping</option>
-            <option>Entertainment</option>
-            <option>Subscription</option>
-            <option>Salary</option>
-            <option>Freelance</option>
-            <option>Others</option>
-        </select>
-
-        <label for="transaction-amount">Amount</label>
-        <input type="text" inputmode="numeric"
-               id="transaction-amount" placeholder="Rp0">
-
-        <label for="transaction-note">Note</label>
-        <input type="text" id="transaction-note"
-               placeholder="Contoh: Makan siang">
-
-        <button id="save-transaction">Save Transaction</button>
-
-    </section>
-</div>
-
+            <h2>Add Transaction</h2>
+            <section class="budget-settings">
+                <label for="transaction-date">Date</label><input type="date" id="transaction-date">
+                <label for="transaction-type">Transaction Type</label>
+                <select id="transaction-type"><option value="expense">Expense</option><option value="income">Income</option><option value="transfer">Transfer</option></select>
+                <label for="transaction-account">Account</label><select id="transaction-account"></select>
+                <div id="transfer-destination" hidden>
+                    <label for="destination-account">Destination Account</label><select id="destination-account"></select>
+                </div>
+                <div id="transaction-pocket-group">
+                    <label for="transaction-pocket">Budget Pocket</label>
+                    <select id="transaction-pocket"><option value="main">Main Pocket</option><option value="debit">Debit</option><option value="subscription">Subscription</option><option value="reserve">BCA Reserve</option></select>
+                </div>
+                <div id="category-group">
+                    <label for="transaction-category">Category</label><select id="transaction-category"></select>
+                    <div id="custom-category-group" hidden>
+                        <label for="custom-category">New Category</label><input type="text" id="custom-category" maxlength="80" placeholder="Enter category name">
+                    </div>
+                </div>
+                <label for="transaction-amount">Amount</label><input type="text" inputmode="numeric" id="transaction-amount" placeholder="Rp0">
+                <label for="transaction-note">Note</label><input type="text" id="transaction-note" maxlength="200" placeholder="Contoh: Makan siang">
+                <button id="save-transaction" class="primary">Save Transaction</button>
+            </section>
+        </div>
         <div id="reports" class="page" hidden>
-    <h2>Reports</h2>
-
-    <section class="budget-settings">
-        <h3>This Month</h3>
-
-        <p>Recorded Income</p>
-        <h2 id="report-income">Rp0</h2>
-
-        <br>
-
-        <p>Recorded Expenses</p>
-        <h2 id="report-expenses">Rp0</h2>
-
-        <br>
-
-        <p>Net Cash Flow</p>
-        <h2 id="report-net">Rp0</h2>
-    </section>
-
-    <h3>Transaction History</h3>
-
-    <div id="transaction-list"></div>
-
-</div>
-
+            <h2>Reports</h2>
+            <section class="budget-settings">
+                <h3>Monthly Report</h3>
+                <label for="report-month">Select Month</label><input type="month" id="report-month">
+                <div class="report-stats">
+                    <div><p>Recorded Income</p><h2 id="report-income" class="income">Rp0</h2></div>
+                    <div><p>Recorded Expenses</p><h2 id="report-expenses" class="expense">Rp0</h2></div>
+                    <div><p>Net Cash Flow</p><h2 id="report-net">Rp0</h2></div>
+                </div>
+                <p id="report-opening-note" class="subtle" hidden></p>
+            </section>
+            <section class="budget-settings"><h3>Expense Breakdown</h3><div id="category-chart"></div></section>
+            <section class="budget-settings" id="category-limit-report" hidden><h3>Category Budget</h3><div id="category-limit-progress"></div></section>
+            <h3>Transaction History</h3><div id="transaction-list"></div>
+        </div>
         <div id="settings" class="page" hidden>
             <section class="budget-settings">
                 <h3>Budget Settings</h3>
-
-                <label for="monthly-budget">Monthly Budget</label>
-                <input type="text" inputmode="numeric" id="monthly-budget" value="5000000">
-
-                <label for="total-expenses">Total Expenses (Automatic)</label>
-
-<input type="text"
-       id="total-expenses" value="0" readonly>
-
-                <button id="save-budget">Save Budget</button>
+                <label for="monthly-budget">Total Monthly Budget</label><input type="text" id="monthly-budget" readonly>
+                <label for="main-pocket">Main Pocket</label><input type="text" inputmode="numeric" id="main-pocket">
+                <label for="debit-pocket">Debit</label><input type="text" inputmode="numeric" id="debit-pocket">
+                <label for="subscription-pocket">Subscription</label><input type="text" inputmode="numeric" id="subscription-pocket">
+                <label for="reserve-pocket">BCA Reserve</label><input type="text" inputmode="numeric" id="reserve-pocket">
+                <label for="total-expenses">Total Expenses (Automatic)</label><input type="text" id="total-expenses" readonly>
+                <p id="opening-note" class="subtle" hidden></p>
+                <button id="save-budget" class="primary">Save Budget</button>
             </section>
+            <details class="budget-settings" id="category-limit-form">
+                <summary>Category Limits</summary>
+                <label for="limit-category">Category</label><select id="limit-category"></select>
+                <label for="category-limit-amount">Monthly Limit</label><input type="text" inputmode="numeric" id="category-limit-amount" placeholder="Rp0">
+                <button id="save-category-limit" class="primary">Save Limit</button>
+                <p class="subtle">Set a limit to 0 to remove it.</p>
+                <div id="category-limit-list"></div>
+            </details>
             <section class="budget-settings">
-    <h3>Data & Backup</h3>
-
-    <button id="export-data">Export Backup</button>
-
-    <button id="import-data">Restore Backup</button>
-
-    <input type="file" id="backup-file"
-           accept=".json,application/json" hidden>
-</section>
+                <h3>Data &amp; Backup</h3>
+                <div class="backup-actions"><button id="export-data" class="secondary">Export Backup</button><button id="import-data" class="secondary">Restore Backup</button></div>
+                <input type="file" id="backup-file" accept=".json,application/json" hidden>
+                <p class="subtle">Stored on this device. Back up regularly.</p>
+                <p class="subtle">SHMONEY v2.1</p>
+            </section>
         </div>
-
     </main>
-
-    <nav>
-        <button data-page="home">Home</button>
-        <button data-page="accounts">Accounts</button>
-        <button data-page="transactions">+</button>
-        <button data-page="reports">Reports</button>
-        <button data-page="settings">Settings</button>
+    <div id="toast" role="status" hidden></div>
+    <nav aria-label="Main navigation">
+        <button type="button" data-page="home" aria-label="Home" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+        </button>
+        <button type="button" data-page="accounts" aria-label="Accounts">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3V7"/><path d="M22 13h-5a2 2 0 0 0 0 4h5"/><path d="M17 15h.01"/></svg>
+        </button>
+        <button type="button" data-page="transactions" aria-label="Add transaction">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button type="button" data-page="reports" aria-label="Reports">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3v17h17"/><rect x="8" y="12" width="3" height="5" rx=".5"/><rect x="14" y="6" width="3" height="11" rx=".5"/><path d="M21 9v8"/></svg>
+        </button>
+        <button type="button" data-page="settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 2-.6 2.5-1.9.8-2.2-1.3L3 6.3l1.3 2.2-.8 1.9L1 11v2l2.5.6.8 1.9L3 17.7 5.3 20l2.2-1.3 1.9.8L10 22h4l.6-2.5 1.9-.8 2.2 1.3 2.3-2.3-1.3-2.2.8-1.9L23 13v-2l-2.5-.6-.8-1.9L21 6.3 18.7 4l-2.2 1.3-1.9-.8L14 2z"/><circle cx="12" cy="12" r="3.3"/></svg>
+        </button>
     </nav>
-
-    <script src="script.js"></script>
+    <script src="script.js" defer></script>
 </body>
 </html>
