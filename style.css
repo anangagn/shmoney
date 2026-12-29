@@ -1,0 +1,307 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f6f8;
+    color: #1c1c1e;
+    margin: auto;
+    max-width: 480px;
+    min-height: 100vh;
+    padding: 20px 20px 100px;
+}
+
+header h1 {
+    font-size: 24px;
+}
+
+.balance {
+    background: #163d32;
+    color: white;
+    padding: 25px;
+    border-radius: 20px;
+    margin-bottom: 15px;
+}
+
+.budget {
+    background: white;
+    padding: 25px;
+    border-radius: 20px;
+}
+
+p {
+    margin: 0;
+    font-size: 14px;
+}
+
+h2 {
+    margin: 10px 0 0;
+    font-size: 30px;
+}
+
+nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: white;
+    display: flex;
+    justify-content: space-around;
+    padding: 20px 5px;
+    border-top: 1px solid #eeeeee;
+}
+
+nav button {
+    background: none;
+    border: none;
+    color: #163d32;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.budget-settings {
+    background: white;
+    padding: 20px;
+    border-radius: 20px;
+    margin: 15px 0;
+}
+
+.budget-settings h3 {
+    margin-top: 0;
+}
+
+.budget-settings label {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.budget-settings input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #dddddd;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+#save-budget {
+    width: 100%;
+    padding: 12px;
+    background: #163d32;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.budget-settings select {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #dddddd;
+    border-radius: 10px;
+    background: white;
+    font-size: 16px;
+}
+
+#add-account {
+    width: 100%;
+    padding: 12px;
+    background: #163d32;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.account-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 10px;
+}
+
+.account-card h3 {
+    font-size: 16px;
+    margin: 0;
+}
+
+.account-card p {
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.account-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+}
+
+.account-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.edit-account,
+.delete-account {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.edit-account {
+    background: #e4efe9;
+    color: #163d32;
+}
+
+.delete-account {
+    background: #fde8e8;
+    color: #c0392b;
+}
+
+#save-transaction {
+    width: 100%;
+    padding: 12px;
+    background: #163d32;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.transaction-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    padding: 16px;
+    border-radius: 15px;
+    margin-bottom: 10px;
+}
+
+.transaction-card > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.transaction-card h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+}
+
+.transaction-card div p {
+    color: #777777;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.transaction-card > p {
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.income,
+#report-income {
+    color: #16a34a;
+}
+
+.expense,
+#report-expenses {
+    color: #dc2626;
+}
+
+.account-card {
+    padding: 16px;
+    gap: 8px;
+}
+
+.account-actions {
+    gap: 12px;
+}
+
+.edit-account,
+.delete-account {
+    background: transparent;
+    padding: 4px 6px;
+    font-size: 12px;
+}
+
+.edit-account {
+    color: #777777;
+}
+
+.delete-account {
+    color: #d9534f;
+}
+
+#account-form summary {
+    list-style: none;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: #163d32;
+    cursor: pointer;
+}
+
+#account-form summary::-webkit-details-marker {
+    display: none;
+}
+
+#account-form:not([open]) {
+    background: transparent;
+    border: 1.5px dashed #b4c5bc;
+    padding: 16px;
+}
+
+#account-form[open] summary {
+    margin-bottom: 20px;
+}
+
+.card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #eeeeee;
+}
+
+.card-meta p {
+    font-size: 13px;
+}
+
+.card-meta strong {
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.balance .card-meta {
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.balance .card-meta p {
+    color: #d2e0d9;
+}
+
+.budget .card-meta p {
+    color: #777777;
+}
+
+.balance h2,
+.budget h2 {
+    font-size: 32px;
+    letter-spacing: -1px;
+}
