@@ -32,6 +32,10 @@
                 <div class="card-meta"><p>Total Budget Left</p><strong id="remaining-budget">Rp0</strong></div>
                 <div class="card-meta"><p>Days Left</p><strong id="remaining-days">0</strong></div>
             </section>
+            <section class="budget pocket-summary" id="category-remaining-card" hidden>
+                <h3>Category Remaining</h3>
+                <div id="category-remaining-list" class="category-remaining-grid"></div>
+            </section>
             <section class="budget pocket-summary">
                 <h3>Budget Pockets</h3>
                 <div class="card-meta"><p>Main Pocket</p><strong id="pocket-main-left">Rp0</strong></div>
@@ -123,7 +127,7 @@
                 <div class="backup-actions"><button id="export-data" class="secondary">Export Backup</button><button id="import-data" class="secondary">Restore Backup</button></div>
                 <input type="file" id="backup-file" accept=".json,application/json" hidden>
                 <p class="subtle">Stored on this device. Back up regularly.</p>
-                <p class="subtle">SHMONEY v2.1</p>
+                <p class="subtle">SHMONEY v2.4</p>
             </section>
         </div>
     </main>

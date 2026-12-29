@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shmoney-v4';
+const CACHE_NAME = 'shmoney-v7';
 const FILES = ['./', './index.html', './style.css', './script.js', './manifest.json', './icon-192.png', './icon-512.png'];
 const urls = new Set(FILES.map(path => new URL(path, self.location.href).href));
 self.addEventListener('install', event => {

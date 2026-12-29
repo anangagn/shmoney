@@ -200,6 +200,54 @@ function renderHome() {
     setMoney('remaining-budget',sumAmounts(Object.values(budget.allocations))-totalExpensesFor(activeMonth),true);
     $('remaining-days').textContent=remainingDays+(remainingDays===1?' day':' days');
     for(const key of Object.keys(POCKETS))setMoney('pocket-'+key+'-left',budget.allocations[key]-spentByPocket[key],true);
+    renderCategoryRemaining(budget,expenses,localDate(date),remainingDays);
+}
+function renderCategoryRemaining(budget,expenses,today,remainingDays) {
+    const card=$('category-remaining-card');
+    const list=$('category-remaining-list');
+    if(!card||!list)return;
+    const limits=Object.entries(budget.categoryLimits);
+    const totals=categoryTotals(expenses);
+    const todayTotals=categoryTotals(expenses.filter(t=>t.day===today));
+    list.replaceChildren();
+    card.hidden=false;
+    if(!limits.length){
+        list.append(node('p','Set monthly category limits in Settings.','empty'));
+        return;
+    }
+    const heading=node('div',undefined,'category-remaining-row category-remaining-heading');
+    heading.append(node('span','Category'),node('span','Today'),node('span','Month'));
+    list.append(heading);
+    for(const [category,limit] of limits){
+        const spentToday=todayTotals.get(category)||0;
+        const remaining=limit-(totals.get(category)||0);
+        const allowance=Math.max(0,Math.floor((remaining+spentToday)/remainingDays));
+        const todayRemaining=allowance-spentToday;
+        const row=node('div',undefined,'category-remaining-row');
+        row.append(
+            node('span',category,'category-remaining-name'),
+            categoryRemainingCell(category+' today',todayRemaining,allowance),
+            categoryRemainingCell(category+' this month',remaining,limit)
+        );
+        list.append(row);
+    }
+}
+function categoryRemainingCell(label,remaining,allowance) {
+    const percent=allowance>0?Math.max(0,Math.min(100,remaining/allowance*100)):0;
+    const cell=node('div',undefined,'category-remaining-cell');
+    const amount=node('strong',formatRupiah(remaining),remaining<=0?'expense':undefined);
+    const track=node('div',undefined,'remaining-track'+(remaining<=0?' depleted':''));
+    const bar=node('div',undefined,'remaining-fill'+(percent>0&&percent<=20?' low':''));
+    bar.style.width=percent+'%';
+    track.setAttribute('role','progressbar');
+    track.setAttribute('aria-label',label+' remaining budget');
+    track.setAttribute('aria-valuemin','0');
+    track.setAttribute('aria-valuemax','100');
+    track.setAttribute('aria-valuenow',String(Math.round(percent)));
+    track.setAttribute('aria-valuetext',formatRupiah(remaining)+' remaining');
+    track.append(bar);
+    cell.append(amount,track);
+    return cell;
 }
 function readAllocationFields() {
     const result={};
@@ -352,7 +400,7 @@ function populateLimitAmount(){if(!state)return;const v=currentBudget().category
 function saveCategoryLimit(){
     if(!refreshMonth())return;
     try{const category=$('limit-category').value;const amount=amountInput($('category-limit-amount'));if(!category)throw new Error('Select a category.');
-        if(mutate(d=>{const limits=new Map(Object.entries(d.budgets[activeMonth].categoryLimits));if(amount===0)limits.delete(category);else limits.set(category,amount);d.budgets[activeMonth].categoryLimits=Object.fromEntries(limits);})){renderCategoryLimits();renderReports();showToast(amount?'Category limit saved':'Category limit removed');}
+        if(mutate(d=>{const limits=new Map(Object.entries(d.budgets[activeMonth].categoryLimits));if(amount===0)limits.delete(category);else limits.set(category,amount);d.budgets[activeMonth].categoryLimits=Object.fromEntries(limits);})){renderCategoryLimits();renderHome();renderReports();showToast(amount?'Category limit saved':'Category limit removed');}
     }catch(e){alert(e.message);}
 }
 
