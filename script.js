@@ -1,4 +1,4 @@
-/* SHMONEY 3.0 — local ledger; v1/v2 migration and v3 atomic snapshots. */
+/* SHMONEY 3.1 — local ledger; v1/v2 migration and v3 atomic snapshots. */
 'use strict';
 const $ = id => document.getElementById(id);
 const STORAGE_KEY = 'shmoney-state-v2';
@@ -389,7 +389,7 @@ function refreshMonth(){
         // A newly-opened, unedited form follows midnight; explicitly backdated/edit forms do not.
         if(!editingTransactionId&&dateField.value===formDay&&formDay===latestDay){dateField.value=day;formDay=day;}
         $('budget-month').max=month;$('budget-start').max=day;
-        latestDay=day;
+        latestDay=day;previewQuickEntry();
     }
     renderHome();return true;
 }
@@ -669,15 +669,108 @@ function updateTransactionWarning(){
     }
     warn.textContent=pieces.join(' ');warn.hidden=!pieces.length;
 }
+// Offline personal expense shorthand: note, amount, exact account name, optional date.
+const QUICK_MONTHS=['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'];
+const QUICK_MONTH_ALIASES=[['jan','january'],['feb','february'],['mar','march'],['apr'],['may'],['jun','june'],['jul','july'],['agu','aug','august'],['sep','sept'],['okt','oct','october'],['nov'],['des','dec','december']];
+function quickDate(day,month,year){
+    const today=localDate(),currentYear=Number(today.slice(0,4)),currentMonth=Number(today.slice(5,7));
+    const y=year?Number(year):(currentMonth===1&&Number(month)===12?currentYear-1:currentYear);
+    const result=String(y).padStart(4,'0')+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+    if(!validDay(result))throw new Error('Tanggal tidak valid.');
+    if(result>today)throw new Error('Tanggal transaksi tidak boleh di masa depan.');
+    return result;
+}
+function quickExtractDate(input){
+    let text=input,day=localDate(),m;
+    if((m=text.match(/\s+(hari ini|today|kemarin|yesterday)$/i))){
+        if(/^(kemarin|yesterday)$/i.test(m[1])){const d=new Date();d.setDate(d.getDate()-1);day=localDate(d);}
+    }else if((m=text.match(/\s+(\d{4})-(\d{1,2})-(\d{1,2})$/))){
+        day=quickDate(m[3],m[2],m[1]);
+    }else if((m=text.match(/\s+(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{4}))?$/))){
+        day=quickDate(m[1],m[2],m[3]);
+    }else{
+        const names=[...QUICK_MONTHS,...QUICK_MONTH_ALIASES.flat()].join('|');
+        m=text.match(new RegExp('\\s+(\\d{1,2})\\s+('+names+')(?:\\s+(\\d{4}))?$','i'));
+        if(m){
+            const n=m[2].toLowerCase(),index=QUICK_MONTHS.findIndex((name,i)=>name===n||QUICK_MONTH_ALIASES[i].includes(n));
+            day=quickDate(m[1],index+1,m[3]);
+        }
+    }
+    return {text:m?text.slice(0,m.index).trim():text,day};
+}
+function quickAmount(token){
+    const t=token.trim().replace(/^rp\s*/i,'').toLowerCase(),m=t.match(/^(\d+)(?:[,.](\d{1,2}))?\s*(k|rb|ribu|jt|juta)$/);
+    if(!m)return checkMoney(parseMoneyText(t),false);
+    const scale=['jt','juta'].includes(m[3])?1000000:1000;
+    // Integer arithmetic prevents float rounding and rejects thousands/decimal ambiguity.
+    const tail=m[2]||'';
+    const value=BigInt(m[1])*BigInt(scale)+(tail?BigInt(tail)*BigInt(scale)/BigInt(10**tail.length):0n);
+    if(value>BigInt(Number.MAX_SAFE_INTEGER)||value<=0n)throw new Error('Nominal tidak valid.');
+    return Number(value);
+}
+function quickCategory(note){
+    const n=note.toLowerCase();
+    if(/\b(adobe|icloud|spotify|netflix|subscription|langganan|subs|youtube premium|chatgpt plus)\b/.test(n))return 'Subscription';
+    if(/\b(makan|minum|kopi|coffee|nasi|jajan|sarapan|breakfast|lunch|dinner|snack|susu|teh|roti|pizza|burger|restoran|restaurant|cafe|kafe|bakso|mie|ayam|sate|grabfood|gofood|shopeefood|food|drink|air mineral)\b/.test(n))return 'Food & Drink';
+    if(/\b(bensin|bbm|parkir|tol|transport|ojek|taxi|taksi|gojek|grab|pertalite|pertamax|bus|kereta)\b/.test(n))return 'Transport';
+    if(/\b(laundry|sabun|shampoo|sampo|skincare|baju|celana|sepatu|pakaian|shopping|belanja|gym|obat|vitamin|potong rambut|barber|parfum)\b/.test(n))return 'Shopping & Personal';
+    if(/\b(padel|bioskop|cinema|karaoke|game|hiburan|konser|wisata)\b/.test(n))return 'Entertainment';
+    return 'Others';
+}
+function parseQuickEntry(input,d=state){
+    if(typeof input!=='string'||!input.trim()||input.length>200||!d)throw new Error('Ketik: makan 30k bca');
+    const parsed=quickExtractDate(input.trim().replace(/\s+/g,' ')),text=parsed.text;
+    // Match the longest exact active account suffix; never guess a bank from a partial name.
+    const candidates=d.accounts.filter(a=>!a.archived&&text.toLowerCase().endsWith(' '+a.name.trim().replace(/\s+/g,' ').toLowerCase()));
+    if(!candidates.length)throw new Error('Rekening tidak dikenali. Gunakan nama rekening yang terdaftar.');
+    candidates.sort((a,b)=>b.name.length-a.name.length);
+    const account=candidates[0],name=account.name.trim().replace(/\s+/g,' ');
+    if(candidates.filter(a=>a.name.trim().replace(/\s+/g,' ').toLowerCase()===name.toLowerCase()).length>1)throw new Error('Nama rekening ganda. Gunakan Manual Entry.');
+    const before=text.slice(0,text.length-name.length).trim(),m=before.match(/^(.+?)\s+((?:rp\s*)?\d+(?:[.,]\d+)*(?:\s*(?:k|rb|ribu|jt|juta))?)$/i);
+    if(!m)throw new Error('Format: catatan + nominal + rekening + tanggal (opsional).');
+    const note=m[1].trim();
+    if(/(?:^|\s)(?:rp\s*\d+|\d+(?:[.,]\d+)?\s*(?:k|rb|ribu|jt|juta))(?=\s|$)/i.test(note)||/[+-]\s*$/.test(note))throw new Error('Nominal ganda atau tidak valid.');
+    if(/\b(refund|reimburse|reimbursement|gaji|salary|income|pemasukan|uang masuk|tarik tunai|setor tunai|top\s?up|transfer|tf|panera|bisnis|business)\b/i.test(note)&&!/^(?:fee|biaya admin|biaya transfer|admin)\b/i.test(note))throw new Error('Quick Entry hanya untuk pengeluaran pribadi. Gunakan Manual Entry untuk transaksi ini.');
+    const amount=quickAmount(m[2]),category=quickCategory(note),pocket=category==='Subscription'?'subscription':'main';
+    return {accountId:account.id,accountName:account.name,note,amount,category,pocket,day:parsed.day};
+}
+function previewQuickEntry(){
+    const input=$('quick-entry-input'),preview=$('quick-entry-preview'),save=$('quick-entry-save'),edit=$('quick-entry-details');
+    if(!input)return;
+    save.disabled=true;edit.disabled=true;preview.className='quick-preview';
+    if(!input.value.trim()){preview.textContent='Contoh: makan 30k bca · Tambah “kemarin” atau “29 desember” jika perlu.';return;}
+    try{
+        const q=parseQuickEntry(input.value);save.disabled=false;edit.disabled=false;preview.className='quick-preview valid';
+        preview.textContent=formatRupiah(q.amount)+' · '+q.accountName+' · '+q.day.split('-').reverse().join('/')+'\n'+q.category+' · '+POCKETS[q.pocket];
+    }catch(e){preview.className='quick-preview invalid';preview.textContent=e.message;}
+}
+function fillQuickEntry(q){
+    $('transaction-type').value='expense';$('transaction-context').value='personal';
+    $('transaction-date').value=q.day;formDay=q.day;$('transaction-account').value=q.accountId;
+    updateCategoryOptions();$('transaction-category').value=q.category;$('transaction-pocket').value=q.pocket;
+    $('transaction-amount').value=q.amount.toLocaleString('id-ID');$('transaction-note').value=q.note;
+    $('destination-account').value='';$('transfer-fee').value='';$('refund-original').value='';$('record-only').checked=false;
+    updateTransferFields();toggleCustomCategory();updateTransactionWarning();
+}
+function saveQuickEntry(editDetails=false){
+    if(!state||editingTransactionId!==null)return;
+    try{
+        const q=parseQuickEntry($('quick-entry-input').value);
+        fillQuickEntry(q);
+        if(editDetails){$('manual-entry').open=true;$('manual-entry').scrollIntoView?.({block:'start',behavior:'smooth'});return;}
+        saveTransaction();
+    }catch(e){previewQuickEntry();alert(e.message);}
+}
+
 function clearTransactionForm({keepAccount=true}={}){
-    editingTransactionId=null;$('transaction-title').textContent='Add Transaction';$('save-transaction').textContent='Save Transaction';$('cancel-transaction-edit').hidden=true;
+    editingTransactionId=null;$('quick-entry-card').hidden=false;$('quick-entry-input').value='';$('manual-entry').open=false;previewQuickEntry();$('transaction-title').textContent='Add Transaction';$('save-transaction').textContent='Save Transaction';$('cancel-transaction-edit').hidden=true;
     $('transaction-type').value='expense';$('transaction-context').value='personal';$('transaction-pocket').value='main';$('transaction-category').value='Food & Drink';$('transaction-amount').value='';$('transaction-note').value='';$('custom-category').value='';$('transfer-fee').value='';$('record-only').checked=false;
     if(!keepAccount)$('transaction-account').value='';
     setDateField();fillAccountSelects();updateCategoryOptions();$('transaction-category').value='Food & Drink';$('destination-account').value='';$('refund-original').value='';fillRefundOptions();toggleCustomCategory();updateTransferFields();updateTransactionWarning();
 }
 function startEditTransaction(id){
     if(!state)return;const t=state.transactions.find(x=>x.id===id);if(!t||t.type==='adjustment')return;
-    showPage('transactions',true);editingTransactionId=id;$('transaction-title').textContent='Edit Transaction';$('save-transaction').textContent='Save Changes';$('cancel-transaction-edit').hidden=false;
+    showPage('transactions',true);editingTransactionId=id;$('quick-entry-card').hidden=true;$('manual-entry').open=true;$('transaction-title').textContent='Edit Transaction';$('save-transaction').textContent='Save Changes';$('cancel-transaction-edit').hidden=false;
     $('transaction-type').value=t.type;$('transaction-context').value=t.context;$('transaction-date').value=t.day;$('transaction-date').max=localDate();formDay=t.day;
     fillAccountSelects();$('transaction-account').value=t.accountId;updateTransferFields();$('destination-account').value=t.destinationAccountId||'';
     $('transfer-fee').value=t.fee?t.fee.toLocaleString('id-ID'):'';$('transaction-pocket').value=t.pocket||t.feePocket||'main';updateCategoryOptions();$('transaction-category').value=t.category;
@@ -899,7 +992,7 @@ function showPage(page,preserveEdit=false){
 }
 function init(){
     // Avoid touching data if an interrupted PWA update supplied mismatched HTML.
-    if(!$('budget-month')||!$('refund-original')||!$('backup-status')){
+    if(!$('budget-month')||!$('refund-original')||!$('backup-status')||!$('quick-entry-input')){
         const warning=$('storage-warning');if(warning){warning.hidden=false;warning.textContent='App update incomplete. Close and reopen online before recording transactions.';}
         return;
     }
@@ -925,6 +1018,9 @@ function init(){
             formatInput(input);if(id.endsWith('-pocket'))updateAllocationPreview();if(id==='transfer-fee')updateTransferFields();
         });
     }
+    $('quick-entry-input').addEventListener('input',previewQuickEntry);
+    $('quick-entry-form').addEventListener('submit',e=>{e.preventDefault();saveQuickEntry();});
+    $('quick-entry-details').addEventListener('click',()=>saveQuickEntry(true));
     $('save-budget').addEventListener('click',saveBudget);$('add-account').addEventListener('click',saveAccount);$('cancel-edit').addEventListener('click',()=>clearAccountForm());
     $('account-form').addEventListener('toggle',()=>{if(!$('account-form').open&&editingAccountId!==null)clearAccountForm(false);});
     $('budget-month').addEventListener('change',()=>{loadBudgetFields();renderCategoryLimits();});$('budget-mode').addEventListener('change',()=>{$('budget-start').disabled=$('budget-mode').value==='full';});
@@ -937,7 +1033,7 @@ function init(){
     $('refund-original').addEventListener('change',updateRefundInfo);$('report-month').addEventListener('change',renderReports);
     $('limit-category').addEventListener('change',populateLimitAmount);$('save-category-limit').addEventListener('click',saveCategoryLimit);
     $('export-data').addEventListener('click',()=>exportBackup(false));$('export-locked').addEventListener('click',()=>exportBackup(true));$('import-data').addEventListener('click',()=>$('backup-file').click());$('backup-file').addEventListener('change',e=>restoreBackup(e.target));$('restore-recovery').addEventListener('click',restoreRecovery);
-    for(const b of document.querySelectorAll('nav button'))b.addEventListener('click',()=>showPage(b.dataset.page));
+    for(const b of document.querySelectorAll('nav button'))b.addEventListener('click',()=>{showPage(b.dataset.page);if(b.dataset.page==='transactions'&&state)$('quick-entry-input').focus?.();});
     if(state){
         $('budget-month').value=activeMonth;$('budget-scope').value='future';$('report-month').value=activeMonth;
         loadBudgetFields();renderCategoryLimits();clearTransactionForm();renderHome();renderAccounts();renderReports();renderBackupStatus();

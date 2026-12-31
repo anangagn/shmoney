@@ -60,3 +60,17 @@ nav button[data-page=transactions][aria-current=page]{background:#28684f}
 .transaction-card .details{min-width:0}
 .negative-note{color:var(--red)}
 .category-remaining-cell .no-daily{font-size:13px;color:var(--muted)}
+
+/* Compact offline quick entry; the existing manual editor remains underneath. */
+#manual-entry summary{list-style:none;display:flex;align-items:center;justify-content:space-between;color:var(--green);font-weight:650;font-size:15px;cursor:pointer;min-height:28px}
+#manual-entry summary::-webkit-details-marker{display:none}
+#manual-entry summary::after{content:"+";font-size:20px}
+#manual-entry[open] summary{margin-bottom:15px}
+#manual-entry[open] summary::after{content:"−"}
+#quick-entry-input{margin-bottom:8px}
+.quick-preview{min-height:34px;font-size:12px;line-height:1.55;color:var(--muted);white-space:pre-line;margin:0 0 14px;overflow-wrap:anywhere}
+.quick-preview.valid{color:var(--green)}
+.quick-preview.invalid{color:#9a5b13}
+.quick-actions{display:flex;gap:8px}
+.quick-actions button{flex:1;min-width:0;font-size:13px;margin:0}
+.quick-actions .primary{flex:1.25}
