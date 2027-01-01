@@ -1,4 +1,4 @@
-/* SHMONEY 3.1.1 — local ledger; v1/v2 migration and v3 atomic snapshots. */
+/* SHMONEY 3.1.2 — local ledger; v1/v2 migration and v3 atomic snapshots. */
 'use strict';
 const $ = id => document.getElementById(id);
 const STORAGE_KEY = 'shmoney-state-v2';
@@ -408,7 +408,8 @@ function renderHome(){
     const main=remainingDaily(effective.allocations.main,spent.main,todaySpent.main,days);
     const debit=remainingDaily(effective.allocations.debit,spent.debit,todaySpent.debit,days);
     const planned=Math.max(0,main.allowance-main.spentToday);
-    const left=sumAmounts(Object.values(effective.allocations))-totalExpensesFor(activeMonth);
+    const monthlyTotal=sumAmounts(Object.values(effective.allocations));
+    const left=monthlyTotal-totalExpensesFor(activeMonth);
     const cashCapped=Math.min(planned,available,Math.max(0,left));
     setMoney('daily-allowance',main.allowance);setMoney('daily-remaining',cashCapped);setMoney('spent-today',todaySpent.main);
     // The daily overage is a display-only comparison, not an additional expense.
@@ -416,6 +417,14 @@ function renderHome(){
     setMoney('overbudget-today',overbudgetToday);
     $('overbudget-today-row').hidden=overbudgetToday===0;
     setMoney('remaining-budget',left,true);
+    setMoney('monthly-budget-total',monthlyTotal);
+    const monthlyPercent=monthlyTotal>0?Math.max(0,Math.min(100,left/monthlyTotal*100)):0;
+    const monthlyTrack=$('monthly-remaining-track'),monthlyFill=$('monthly-remaining-fill');
+    monthlyFill.style.width=monthlyPercent+'%';
+    monthlyFill.classList.toggle('low',monthlyPercent>0&&monthlyPercent<=20);
+    monthlyTrack.classList.toggle('depleted',left<=0);
+    monthlyTrack.setAttribute('aria-valuenow',String(Math.round(monthlyPercent)));
+    monthlyTrack.setAttribute('aria-valuetext',formatRupiah(left)+' remaining of '+formatRupiah(monthlyTotal));
     $('remaining-days').textContent=days+(days===1?' day':' days');
     const cashNote=$('daily-cash-note');cashNote.hidden=cashCapped===planned;cashNote.textContent='Capped by recorded available funds and total budget. Planned Main Pocket left today: '+formatRupiah(planned)+'.';
     const partial=$('partial-budget-note');partial.hidden=effective.period===effective.days;partial.textContent='Partial month from '+b.startDay+'. Flexible limits are prorated; subscription and reserve stay monthly.';
@@ -884,7 +893,7 @@ function renderReports(){
     progress.replaceChildren();section.hidden=limits.length===0;
     for(const [name,limit] of limits){
         const spent=totals.get(name)||0,left=limit-spent,pct=limit>0?Math.max(0,Math.min(100,left/limit*100)):0;
-        chartItem(progress,name,formatRupiah(left),pct,formatRupiah(left)+' left / '+formatRupiah(limit),pct<=20?'#dc2626':'#163d32');
+        chartItem(progress,name,formatRupiah(left),pct,formatRupiah(left)+' left / '+formatRupiah(limit),pct<=20?'var(--red)':'var(--bar)');
     }
 }
 

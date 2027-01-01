@@ -7,33 +7,38 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-192.png">
     <link rel="icon" type="image/png" href="icon-192.png">
-    <meta name="theme-color" content="#163d32">
+    <meta name="theme-color" content="#111312">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="SHMONEY">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <link rel="stylesheet" href="style.css?v=3.1.1">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="stylesheet" href="style.css?v=3.1.2">
 </head>
-<body data-app-version="3.1.1">
+<body data-app-version="3.1.2">
     <header><h1>SHMONEY</h1></header>
     <div id="storage-warning" class="notice" role="alert" hidden></div>
     <main>
         <div id="home" class="page">
-            <section class="balance">
-                <p>Total Assets</p>
-                <h2 id="total-assets">Rp0</h2>
-                <div class="card-meta"><p>Available Funds</p><strong id="available-funds">Rp0</strong></div>
-                <p id="investment-note" class="investment-note" hidden>Investment values are based on your last update.</p>
+            <section class="balance monthly-overview">
+                <p>Monthly Remaining</p>
+                <h2 id="remaining-budget">Rp0</h2>
+                <div id="monthly-remaining-track" class="monthly-progress" role="progressbar" aria-label="Monthly budget remaining" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div id="monthly-remaining-fill" class="monthly-progress-fill"></div>
+                </div>
+                <div class="monthly-footer"><p>Monthly Budget <strong id="monthly-budget-total">Rp0</strong></p><p><span id="remaining-days">0 days</span> left</p></div>
+                <p id="partial-budget-note" class="subtle" hidden></p>
             </section>
-            <section class="budget">
+            <section class="budget daily-overview">
                 <p>Today's Remaining</p>
                 <h2 id="daily-remaining">Rp0</h2>
                 <p id="daily-cash-note" class="subtle" hidden></p>
-                <p id="partial-budget-note" class="subtle" hidden></p>
                 <div class="card-meta"><p>Daily Allowance</p><strong id="daily-allowance">Rp0</strong></div>
-                <div class="card-meta"><p>Main Pocket Spent Today</p><strong id="spent-today" class="expense">Rp0</strong></div>
+                <div class="card-meta"><p>Spent Today</p><strong id="spent-today" class="expense">Rp0</strong></div>
                 <div class="card-meta" id="overbudget-today-row" hidden><p>Overbudget Today</p><strong id="overbudget-today" class="expense">Rp0</strong></div>
-                <div class="card-meta"><p>Total Budget Left</p><strong id="remaining-budget">Rp0</strong></div>
-                <div class="card-meta"><p>Days Left</p><strong id="remaining-days">0</strong></div>
+            </section>
+            <section class="budget funds-overview">
+                <div class="card-meta"><p>Available Funds</p><strong id="available-funds">Rp0</strong></div>
+                <div class="card-meta"><p>Total Assets</p><strong id="total-assets">Rp0</strong></div>
+                <p id="investment-note" class="investment-note" hidden>Investment values are based on your last update.</p>
             </section>
             <section class="budget pocket-summary" id="category-remaining-card" hidden>
                 <h3>Category Remaining</h3>
@@ -164,7 +169,7 @@
                 <p id="backup-status" class="subtle"></p>
                 <input type="file" id="backup-file" accept=".json,application/json" hidden>
                 <p class="subtle">Stored on this device; no bank sync. Keep backups private. Never upload them to GitHub.</p>
-                <p class="subtle">SHMONEY v3.1.1</p>
+                <p class="subtle">SHMONEY v3.1.2</p>
             </section>
         </div>
     </main>
@@ -186,6 +191,6 @@
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 2-.6 2.5-1.9.8-2.2-1.3L3 6.3l1.3 2.2-.8 1.9L1 11v2l2.5.6.8 1.9L3 17.7 5.3 20l2.2-1.3 1.9.8L10 22h4l.6-2.5 1.9-.8 2.2 1.3 2.3-2.3-1.3-2.2.8-1.9L23 13v-2l-2.5-.6-.8-1.9L21 6.3 18.7 4l-2.2 1.3-1.9-.8L14 2z"/><circle cx="12" cy="12" r="3.3"/></svg>
         </button>
     </nav>
-    <script src="script.js?v=3.1.1" defer></script>
+    <script src="script.js?v=3.1.2" defer></script>
 </body>
 </html>

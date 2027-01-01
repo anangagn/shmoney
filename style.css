@@ -74,3 +74,82 @@ nav button[data-page=transactions][aria-current=page]{background:#28684f}
 .quick-actions{display:flex;gap:8px}
 .quick-actions button{flex:1;min-width:0;font-size:13px;margin:0}
 .quick-actions .primary{flex:1.25}
+
+/* v3.1.2 — dark app shell, monthly-first Home. Financial ledger unchanged. */
+:root {
+    color-scheme: dark;
+    --bg: #111312;
+    --surface: #1b1d1c;
+    --field: #151716;
+    --text: #f2f3f2;
+    --muted: #b0b7b3;
+    --line: #383d39;
+    --green: #173d32;
+    --accent: #a7d5bd;
+    --bar: #82b99e;
+    --track: #363e39;
+    --red: #ff8585;
+    --warning: #f0c089;
+    --radius: 19px;
+}
+body { color: var(--text); }
+header h1 { color: var(--text); }
+.balance, .budget, .budget-settings {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: none;
+}
+.balance { background: var(--green); border-color: #244b3e; color: #f5faf7; }
+.balance h2, .budget h2 { overflow-wrap: anywhere; }
+.monthly-overview, .daily-overview, .funds-overview { padding: 19px; margin-bottom: 12px; }
+.monthly-overview > p:first-child, .daily-overview > p:first-child { font-size: 14px; font-weight: 500; color: #d1ddd5; }
+.daily-overview > p:first-child { color: var(--muted); }
+.monthly-overview h2 { font-size: clamp(27px, 7.4vw, 34px); margin-top: 8px; line-height: 1.2; }
+.monthly-progress { height: 7px; overflow: hidden; background: #f0f8f328; border-radius: 99px; margin-top: 12px; }
+.monthly-progress-fill { height: 100%; width: 0; background: #d4eadf; border-radius: inherit; transition: width .2s ease; }
+.monthly-progress-fill.low { background: var(--red); }
+.monthly-progress.depleted { background: #ff858544; }
+.monthly-footer { display: flex; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; margin-top: 8px; color: #d0e0d7; }
+.monthly-footer p { font-size: 11px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.monthly-footer strong { font-weight: 550; }
+.monthly-overview .subtle { color: #d0e0d7; font-size: 11px; }
+.daily-overview h2 { margin-top: 10px; font-size: clamp(27px, 7.4vw, 34px); line-height: 1.2; }
+.daily-overview .card-meta { margin-top: 12px; padding-top: 0; border-top: 0; }
+.daily-overview .card-meta:first-of-type { margin-top: 17px; padding-top: 15px; border-top: 1px solid var(--line); }
+.daily-overview .card-meta p, .funds-overview .card-meta p { font-size: 13px; }
+.daily-overview .card-meta strong, .funds-overview .card-meta strong { font-size: 14px; }
+.funds-overview .card-meta:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.funds-overview .card-meta + .card-meta { margin-top: 14px; padding-top: 14px; }
+.investment-note { color: var(--muted); }
+.budget-settings label, .report-stats p { color: #d2d8d4; }
+.budget-settings input, .budget-settings select { background: var(--field); color: var(--text); border-color: #434a45; }
+.budget-settings input::placeholder { color: #8e9992; }
+.budget-settings input[readonly] { background: #242925; color: #bcc7bf; }
+.primary { background: #28644d; color: #f7fbf8; }
+.secondary { background: #303b34; color: var(--accent); }
+.primary:hover, nav button[data-page=transactions]:hover { background: #32775b; }
+.budget-settings .check-row input { accent-color: #79b59a; }
+.notice { color: #ffb4b4; background: #3e2525; border: 1px solid #663b3b; }
+.account-card, .transaction-card { background: var(--surface); border: 1px solid var(--line); }
+.delete-account { color: var(--red); }
+#account-form summary, #category-limit-form summary, #pocket-summary summary, #manual-entry summary { color: var(--accent); }
+#account-form:not([open]) { border-color: #5b7566; }
+.income { color: #91dbab!important; }
+.chart-track, .remaining-track { background: var(--track); }
+.chart-bar, .remaining-fill { background: var(--bar); }
+.remaining-fill.low { background: var(--red); }
+.remaining-track.depleted { background: #ff858544; }
+.quick-preview.valid { color: var(--accent); }
+.quick-preview.invalid, #transaction-warning { color: var(--warning); }
+nav { background: #202422; border-color: #414740; box-shadow: 0 6px 24px #0007; }
+nav button { color: #a9b4ad; }
+nav button[aria-current=page] { background: #34463b; color: #d6efdf; }
+nav button[data-page=transactions] { background: #28644d; color: #fff; }
+nav button[data-page=transactions][aria-current=page] { background: #39785c; }
+#toast { background: #315c48; border: 1px solid #526f5e; color: #fff; }
+@media(max-width:340px) {
+    .monthly-overview, .daily-overview, .funds-overview { padding: 15px; }
+    .monthly-footer p { font-size: 10px; }
+    .daily-overview .card-meta strong,.funds-overview .card-meta strong { font-size: 13px; }
+}
+@media(prefers-reduced-motion:reduce) { .monthly-progress-fill { transition: none; } }
