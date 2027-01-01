@@ -1,4 +1,4 @@
-/* SHMONEY 3.1 — local ledger; v1/v2 migration and v3 atomic snapshots. */
+/* SHMONEY 3.1.1 — local ledger; v1/v2 migration and v3 atomic snapshots. */
 'use strict';
 const $ = id => document.getElementById(id);
 const STORAGE_KEY = 'shmoney-state-v2';
@@ -411,6 +411,10 @@ function renderHome(){
     const left=sumAmounts(Object.values(effective.allocations))-totalExpensesFor(activeMonth);
     const cashCapped=Math.min(planned,available,Math.max(0,left));
     setMoney('daily-allowance',main.allowance);setMoney('daily-remaining',cashCapped);setMoney('spent-today',todaySpent.main);
+    // The daily overage is a display-only comparison, not an additional expense.
+    const overbudgetToday=Math.max(0,main.spentToday-main.allowance);
+    setMoney('overbudget-today',overbudgetToday);
+    $('overbudget-today-row').hidden=overbudgetToday===0;
     setMoney('remaining-budget',left,true);
     $('remaining-days').textContent=days+(days===1?' day':' days');
     const cashNote=$('daily-cash-note');cashNote.hidden=cashCapped===planned;cashNote.textContent='Capped by recorded available funds and total budget. Planned Main Pocket left today: '+formatRupiah(planned)+'.';

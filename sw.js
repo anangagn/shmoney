@@ -1,6 +1,6 @@
 // Versioned cache keeps each installed app shell together, including while offline.
-const CACHE_NAME='shmoney-v10-v3.1';
-const FILES=['./index.html','./style.css?v=3.1','./script.js?v=3.1','./manifest.json','./icon-192.png','./icon-512.png'];
+const CACHE_NAME='shmoney-v10-v3.1.1';
+const FILES=['./index.html','./style.css?v=3.1.1','./script.js?v=3.1.1','./manifest.json','./icon-192.png','./icon-512.png'];
 const URLS=new Set(FILES.map(path=>new URL(path,self.location.href).href));
 const INDEX=new URL('./index.html',self.location.href).href;
 const SCOPE=new URL('./',self.location.href);
